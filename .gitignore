@@ -1,0 +1,5 @@
+# Your account and financial data. Never commit these.
+/data/
+*.json.lock
+.DS_Store
+.env

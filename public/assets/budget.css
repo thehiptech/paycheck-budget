@@ -1,0 +1,163 @@
+/* Paycheck planner: an iPhone-style look. */
+/* Follows the phone unless the switch in the top bar has picked one. */
+:root {
+    color-scheme: light;
+    --bg: #f2f2f7; --card: #fff; --text: #000; --muted: #636366; --line: #d1d1d6; --row1: #f7f7f9; --row2: #e9e9ee; --bill1: #d2dcea; --bill2: #bccbdf; --bill-line: #a6b6cd; --bill-code: #333f56; --topbar: #33425c;
+    --accent: #0066cc; --good: #1d7a35; --bad: #c4180f; --unpaid: #d97706; --bar: rgba(249, 249, 249, .94);
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #98989f; --line: #38383a; --row1: #1c1c1e; --row2: #1c1c1e; --bill1: #2c3543; --bill2: #232a36; --bill-line: #3d485a; --bill-code: #aab6c8; --topbar: #2a3650;
+    --accent: #409cff; --good: #30d158; --bad: #ff6961; --unpaid: #ff9f0a; --bar: rgba(28, 28, 30, .94);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #98989f; --line: #38383a; --row1: #1c1c1e; --row2: #1c1c1e; --bill1: #2c3543; --bill2: #232a36; --bill-line: #3d485a; --bill-code: #aab6c8; --topbar: #2a3650;
+        --accent: #409cff; --good: #30d158; --bad: #ff6961; --unpaid: #ff9f0a; --bar: rgba(28, 28, 30, .94);
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 560px; margin: 0 auto; padding: 8px 16px calc(32px + env(safe-area-inset-bottom)); }
+a { color: var(--accent); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+/* The top bar: title and menu. */
+.top { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; padding: env(safe-area-inset-top) 16px 0; border-bottom: .5px solid var(--line); background: var(--topbar); }
+.title { color: #fff; font-weight: 600; }
+.menu .list > .out { display: block; min-height: 0; padding: 0; border-top: 6px solid var(--line); }
+.menu .out .exit { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 46px; padding: 0 16px; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+.menu { position: relative; justify-self: end; margin: 0; text-align: left; }
+.menu summary { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; list-style: none; cursor: pointer; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu summary svg { stroke-width: 3; }
+.menu .list { position: absolute; top: 42px; right: 0; z-index: 8; width: 250px; overflow: hidden; border: .5px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.menu .list > * { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 46px; padding: 0 16px; border: 0; border-bottom: .5px solid var(--line); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.menu .list > [hidden] { display: none; }
+.menu .list > :last-child { border-bottom: 0; }
+.menu .list > .screen { border-bottom: 6px solid var(--line); }
+.menu .sun, :root[data-theme="dark"] .menu .moon { display: none; }
+:root[data-theme="dark"] .menu .sun { display: block; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .menu .moon { display: none; }
+    :root:not([data-theme="light"]) .menu .sun { display: block; }
+}
+h1 { margin: 2px 0 4px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.note, .alert { margin: 12px 0 0; padding: 11px 16px; border-radius: 12px; background: var(--card); font-size: 15px; }
+.alert { color: var(--bad); font-weight: 600; }
+.group { list-style: none; margin: 14px 0 0; padding: 0; background: var(--card); border-radius: 12px; overflow: hidden; }
+h3 + .group { margin-top: 0; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-left: 16px; padding: 8px 16px 8px 0; border-bottom: .5px solid var(--line); color: var(--text); }
+.row:last-child { border-bottom: 0; }
+.name { display: block; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.small { display: block; color: var(--muted); font-size: 13px; }
+/* The sheet */
+main.wide { max-width: 1000px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 6; margin: 0; padding: 9px 18px; transform: translateX(-50%); border-radius: 22px; background: var(--text); color: var(--bg); font-size: 15px; white-space: nowrap; pointer-events: none; animation: toast 2.6s forwards; }
+@keyframes toast { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* Bill names stay on one line and the column is as wide as the longest; paychecks scroll beside it. */
+.sheet { overflow-x: auto; margin-top: 4px; }
+.sheet table { border-collapse: separate; border-spacing: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sheet th, .sheet td { height: 35px; padding: 0 6px; border-bottom: .5px solid var(--line); background: var(--card); text-align: right; white-space: nowrap; }
+.sheet th:not(:first-child), .sheet td { min-width: 94px; border-left: 5px solid var(--bg); }
+.sheet th:first-child { position: sticky; left: 0; z-index: 1; padding: 0 4px 0 0; background: var(--bg); text-align: left; font-size: 14px; font-weight: 500; }
+.sheet tbody th a { color: var(--text); }
+.sheet th .code { color: var(--muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.sheet thead th:not(:first-child) { padding: 6px 6px 8px; border-radius: 14px 14px 0 0; vertical-align: top; }
+.sheet thead th .date { display: block; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.sheet thead th form { margin: 2px 0 0; }
+.payin { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; background: transparent; color: var(--text); font: inherit; font-size: 20px; font-weight: 700; line-height: 1.3; text-align: right; }
+.payin.changed { color: var(--accent); border-bottom-color: var(--accent); }
+.sheet .cell { display: flex; align-items: center; gap: 4px; }
+.sheet .cell form { margin: 0; }
+.sheet .cell .chip { flex: 1; }
+.bar { display: flex; align-items: center; width: 24px; height: 29px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.bar::before { content: ""; width: 3px; height: 18px; border-radius: 2px; background: var(--unpaid); }
+.bar[aria-pressed="true"]::before { background: var(--good); }
+.sheet td.over { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chip { display: block; padding: 4px 0 4px 4px; color: var(--text); text-align: right; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.chip.paid { color: var(--muted); text-decoration: line-through; }
+.chip.late { color: var(--bad); }
+.chip.lifted { opacity: .35; }
+.ghost { position: fixed; z-index: 20; padding: 7px 12px; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); color: var(--text); font-weight: 600; white-space: nowrap; pointer-events: none; }
+/* Popups */
+dialog { width: min(100% - 32px, 420px); height: fit-content; max-height: min(100% - 32px, 90dvh); margin: auto; padding: 14px 14px 16px; border: 0; border-radius: 16px; background: var(--bg); color: var(--text); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); overflow-y: auto; }
+/* Without the script an "open" dialog is not modal: keep it on top of the page. */
+dialog[open] { position: fixed; inset: 0; z-index: 10; }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.pop-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pop-head h2 { margin: 0; padding-left: 4px; font-size: 20px; overflow-wrap: anywhere; }
+.x { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--card); color: var(--muted); font-size: 24px; line-height: 1; }
+dialog .group { margin-top: 12px; }
+dialog h3 + form .group { margin-top: 0; }
+dialog p.small { margin: 8px 4px 0; }
+dialog .alert { margin-top: 10px; }
+label.row input, label.row select { flex: 1; min-width: 0; min-height: 32px; border: 0; padding: 0; background: transparent; color: var(--accent); font: inherit; text-align: right; text-align-last: right; }
+.save { display: block; width: 100%; margin-top: 12px; min-height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--card); font: 600 17px/1.2 -apple-system, system-ui, sans-serif; cursor: pointer; }
+.save.danger { background: var(--bad); }
+details { margin-top: 14px; text-align: center; }
+summary { color: var(--bad); cursor: pointer; min-height: 32px; }
+/* The bill popup: this month's amount up front, the bill itself folded away. */
+.pop-head h2:focus { outline: none; }
+.when { margin: 0 4px; color: var(--muted); font-size: 13px; }
+.amt { padding: 16px 0 2px; text-align: center; }
+.amt label { display: inline-flex; align-items: baseline; gap: 2px; border-bottom: 1px dashed var(--line); }
+.amt label span { color: var(--muted); font-size: 26px; }
+.amt input { width: 6ch; min-width: 0; border: 0; padding: 0; background: transparent; color: var(--text); font: 700 44px/1.15 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+dialog .amt p.small { margin-top: 6px; }
+.amt button { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+label.row input.switch { flex: none; appearance: none; -webkit-appearance: none; position: relative; width: 51px; height: 31px; min-height: 0; border-radius: 16px; background: var(--line); cursor: pointer; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s; }
+label.row input.switch:checked { background: var(--good); }
+.switch:checked::after { transform: translateX(20px); }
+details.every { text-align: left; }
+details.every > summary { justify-content: space-between; color: var(--text); list-style: none; }
+details.every > summary::-webkit-details-marker { display: none; }
+details.every > summary::after { content: "›"; color: var(--muted); font-size: 22px; line-height: 1; }
+details.every[open] > summary::after { transform: rotate(90deg); }
+details.every .group { margin: 0; border-radius: 0; }
+details.remove { margin: 6px 16px 12px; }
+details.remove summary { font-size: 15px; }
+.sheet tfoot th, .sheet tfoot td { height: 40px; border-bottom: 0; }
+.sheet tfoot th { color: var(--muted); font-size: 13px; }
+.sheet tfoot td { border-radius: 0 0 14px 14px; font-size: 20px; font-weight: 700; }
+.sheet tfoot td.good { color: var(--good); }
+.sheet tfoot td.bad { color: var(--bad); }
+/* Striped rows, with the bills column in blue-grey so it stands apart. */
+.sheet th:first-child { box-shadow: 4px 0 8px -4px rgba(0, 0, 0, .25); }
+.sheet tbody tr:nth-child(odd) > td { background: var(--row1); }
+.sheet tbody tr:nth-child(even) > td { background: var(--row2); }
+.sheet tbody th:first-child { padding-left: 8px; border-bottom-color: var(--bill-line); font-weight: 700; }
+.sheet tbody tr:nth-child(odd) > th:first-child { background: var(--bill1); }
+.sheet tbody tr:nth-child(even) > th:first-child { background: var(--bill2); }
+/* Heading over the bills, in the top bar colour. */
+.sheet thead th:first-child { padding: 6px 8px 8px; border-radius: 14px 14px 0 0; background: var(--topbar); vertical-align: bottom; text-align: center; }
+.colsub { display: block; color: #b8c4da; font-size: 11px; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
+.colhead { display: block; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+.sheet tbody .code { color: var(--bill-code); }
+/* The leftover label, in the same colour as the Bills heading. */
+.sheet tfoot th:first-child { height: 50px; padding: 2px 8px; border-radius: 0 0 14px 14px; background: var(--topbar); color: #fff; text-align: center; font-size: 17px; font-weight: 800; white-space: nowrap; }
+.sheet .past { opacity: .55; }
+/* Nothing bounces. On the Sheet the screen is locked like an app: only the sheet scrolls, sideways for
+   paychecks, and up and down (between a fixed heading and the leftover row) only if the bills do not fit. */
+html, body { overscroll-behavior: none; }
+body.app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: pan-x pan-y; }
+.app .top { flex: none; }
+.app main { flex: 1; display: flex; flex-direction: column; width: 100%; min-height: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.app .sheet { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: none; }
+.sheet thead th { position: sticky; top: 0; z-index: 2; }
+.sheet tfoot th, .sheet tfoot td { position: sticky; bottom: 0; z-index: 2; }
+.sheet thead th:first-child, .sheet tfoot th:first-child { z-index: 3; }
+/* A see-through fixed cell would show the rows passing under it, so past ones fade their text instead. */
+.sheet thead th.past, .sheet tfoot td.past { opacity: 1; }
+.sheet thead th.past > *, .sheet tfoot td.past { color: var(--muted); }
+.sheet thead th.past > * { opacity: .55; }
+/* Sign-in and notices */
+main.auth { max-width: 360px; padding-top: 12vh; }
+.auth h1 { text-align: center; }
+.auth label { display: block; margin-top: 12px; font-size: 15px; }
+.auth input:not([type="checkbox"]) { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 0 12px; border: .5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; }
