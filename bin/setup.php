@@ -9,6 +9,10 @@ declare(strict_types=1);
  */
 
 if (PHP_SAPI !== 'cli') exit(1);
+if (PHP_VERSION_ID < 80300) {
+    fwrite(STDERR, 'PHP 8.3 or newer is needed. This is PHP ' . PHP_VERSION . ".\n");
+    exit(1);
+}
 
 require __DIR__ . '/../app/budget.php';
 

@@ -14,7 +14,8 @@ Amounts are shown in US dollars.
 
 ## Requirements
 
-- PHP 8.1 or newer. No database, Composer or other libraries.
+- PHP 8.3 or newer, with its security updates installed. No database, Composer or other libraries.
+  Setup refuses older versions. See [PHP's supported versions](https://www.php.net/supported-versions.php).
 - For anything beyond your own computer: a web server with PHP-FPM and HTTPS.
 
 ## Try it on your own computer
